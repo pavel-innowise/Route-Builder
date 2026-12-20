@@ -1,2 +1,10 @@
 .claude
 .specify
+# Universal
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*.log
+.env*
+node_modules/
