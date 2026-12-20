@@ -14,7 +14,6 @@ abstract final class AppStrings {
       'Try another street or enter an address manually';
   static const String numberOfPackages = 'Number of packages';
   static const String save = 'Save';
-  static const String selectedStops = 'Selected stops';
   static const String retry = 'Retry';
   static const String removeStop = 'Remove';
   static const String decrease = 'Decrease number of packages';
@@ -25,6 +24,7 @@ abstract final class AppStrings {
   static String stops(int n) => n == 1 ? '1 stop' : '$n stops';
   static String headerDefault(int packagesTotal, int stopsTotal) =>
       '${packages(packagesTotal)} | ${stops(stopsTotal)}';
+  static String selectedStopsSemantics(int n) => 'Selected stops, $n';
   static String continueLabel(int n) => 'Continue (${stops(n)})';
   static String quantity(int n) => '$n×';
 

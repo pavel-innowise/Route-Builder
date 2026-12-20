@@ -51,7 +51,7 @@ The payload lines up with the `POST /v1/routes` request (`stop_id`, `packages`).
 - Empty state: "No stop found" / "Try another street or enter an address manually"
 - Modes: "One stop" / "Single delivery", "Multi-stop route" / "Several stops"
 - Popover: "Number of packages", "Save"
-- Panel: "Selected stops"
+- Panel: no visible text; screen-reader label "Selected stops, {n}"
 - Button: "Continue ({n} stop)" when n = 1, otherwise "Continue ({n} stops)"
 - Header: "{p} packages | {s} stops" (Default). "{p} packages" (with a selection). Singular "package" / "stop" when the number is 1, the same rule as the Continue button
 - Package badge: "{n}×"

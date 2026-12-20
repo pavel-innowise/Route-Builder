@@ -8,6 +8,8 @@ import '../../domain/entities/selected_stop.dart';
 import '../components/quantity_pill.dart';
 
 /// Horizontal strip of selected stops above Continue (FR-034, FR-035).
+/// No visible title or count, as in the design; the strip is announced to
+/// screen readers as "Selected stops, N".
 /// Entries use the selection's snapshot, so stops that are not currently
 /// loaded still show.
 class SelectedStopsPanel extends StatelessWidget {
@@ -25,60 +27,34 @@ class SelectedStopsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    // The design has no visible title or count here; screen readers still
+    // hear what the strip is and how many stops it holds.
+    return Semantics(
       key: panelKey,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenHorizontal,
-            0,
-            AppSpacing.screenHorizontal,
-            AppSpacing.gap8,
-          ),
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  AppStrings.selectedStops,
-                  style: AppTypography.selectedTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.gap6),
-              Text(
-                '${items.length}',
-                style: AppTypography.selectedTitle.copyWith(
-                  color: AppColors.primary,
-                ),
+      container: true,
+      explicitChildNodes: true,
+      label: AppStrings.selectedStopsSemantics(items.length),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontal,
+          0,
+          AppSpacing.screenHorizontal,
+          AppSpacing.gap10,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(width: AppSpacing.gap8),
+              _SelectedCard(
+                item: items[i],
+                onRemove: () => onRemove(items[i].stop.id),
               ),
             ],
-          ),
+          ],
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenHorizontal,
-            0,
-            AppSpacing.screenHorizontal,
-            AppSpacing.gap10,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.gap8),
-                _SelectedCard(
-                  item: items[i],
-                  onRemove: () => onRemove(items[i].stop.id),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
