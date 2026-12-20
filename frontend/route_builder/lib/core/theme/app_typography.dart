@@ -127,12 +127,6 @@ abstract final class AppTypography {
     16,
     color: AppColors.textSecondary,
   );
-  static final TextStyle selectedTitle = _s(
-    12,
-    16,
-    weight: FontWeight.w700,
-    color: AppColors.textSecondary,
-  );
 
   static final TextStyle emptyTitle = _s(16, 22, weight: FontWeight.w700);
   static final TextStyle emptyBody = _s(13, 18, color: AppColors.textSecondary);

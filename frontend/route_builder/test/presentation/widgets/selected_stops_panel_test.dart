@@ -16,7 +16,7 @@ void main() {
   });
 
   testWidgets(
-    'lists title, count and entries; × syncs list, header and Continue',
+    'lists entries without a visible title or count; × syncs list, header and Continue',
     (tester) async {
       final h = await pumpStopsScreen(
         tester,
@@ -30,14 +30,19 @@ void main() {
       await tester.pump();
 
       final panel = find.byKey(SelectedStopsPanel.panelKey);
-      expect(
-        find.descendant(of: panel, matching: find.text('Selected stops')),
-        findsOneWidget,
-      );
+      // The design has no visible title or count above the cards.
+      expect(find.textContaining('Selected stops'), findsNothing);
       expect(
         find.descendant(of: panel, matching: find.text('2')),
-        findsOneWidget,
+        findsNothing,
       );
+      // Screen readers still hear what the strip is and how many it holds.
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(panel),
+        isSemantics(label: 'Selected stops, 2'),
+      );
+      semantics.dispose();
       expect(
         find.descendant(of: panel, matching: find.text('4×')),
         findsOneWidget,
