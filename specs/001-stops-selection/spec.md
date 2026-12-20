@@ -96,7 +96,7 @@ and check the row, the panel and the header.
 
 ### User Story 4 - Review and remove selected stops from the panel (Priority: P3)
 
-While building a selection, the dispatcher sees a "Selected stops" panel above the Continue button
+While building a selection, the dispatcher sees a panel of selected stops above the Continue button
 listing each selected stop with its package count and a remove (×) control.
 
 **Why this priority**: The panel makes the selection easy to review and correct, but deselecting from
@@ -107,7 +107,7 @@ main list, header and button stay in sync, down to an empty selection.
 
 **Acceptance Scenarios**:
 
-1. **Given** stops are selected, **When** the panel renders, **Then** it shows the "Selected stops" title, the number of selected stops, and one entry per stop with its name (shortened with an ellipsis if it is too long) and package count.
+1. **Given** stops are selected, **When** the panel renders, **Then** it shows one entry per stop with its name (shortened with an ellipsis if it is too long) and package count, with no visible title or count above the entries (as in the design); screen readers announce it as "Selected stops, {n}".
 2. **Given** a stop in the panel, **When** the user taps its ×, **Then** it is deselected, its row in the main list returns to the unselected look, and the header and Continue count update.
 3. **Given** one stop is left, **When** the user removes it from the panel, **Then** the panel hides and the screen returns to Default.
 
@@ -210,7 +210,7 @@ hand, and repeat during a search.
 
 **Selected-stops panel**
 
-- **FR-034**: When at least one stop is selected, a "Selected stops" panel MUST appear above the Continue button. It shows the number of selected stops, and one entry per stop with its name (shortened if needed), package count and a remove (×) control. It MUST be hidden when nothing is selected.
+- **FR-034**: When at least one stop is selected, a panel of selected stops MUST appear above the Continue button. It shows one entry per stop with its name (shortened if needed), package count and a remove (×) control, as in the design. It MUST NOT show a visible title or count (the count is on the Continue button, FR-036); for screen readers it MUST be announced as "Selected stops, {n}". It MUST be hidden when nothing is selected.
 - **FR-035**: Removing a stop through × MUST deselect it everywhere and update the header and Continue. Removing the last stop MUST return the screen to Default.
 
 **Continue**

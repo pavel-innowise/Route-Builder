@@ -167,7 +167,7 @@ description: "Task list for Stops — Selecting Stops for a Route (Screen 1)"
 
 ### Tests for User Story 4 ⚠️
 
-- [X] T063 [P] [US4] Widget tests: the panel is hidden when nothing is selected; it shows the "Selected stops" title, the count, an entry per stop with its name cut off as in the design and "{n}×"; tapping `stops.selected.{id}.remove` unselects the row in the main list and updates the header and Continue; removing the last stop hides the panel and shows the mode block; a selected stop that is not in the current search results still appears and can be removed; a saved package count shows in the panel. File: frontend/route_builder/test/presentation/widgets/selected_stops_panel_test.dart
+- [X] T063 [P] [US4] Widget tests: the panel is hidden when nothing is selected; it shows no visible "Selected stops" title or count but is announced as "Selected stops, {n}" to screen readers (bug design-mismatch), an entry per stop with its name cut off as in the design and "{n}×"; tapping `stops.selected.{id}.remove` unselects the row in the main list and updates the header and Continue; removing the last stop hides the panel and shows the mode block; a selected stop that is not in the current search results still appears and can be removed; a saved package count shows in the panel. File: frontend/route_builder/test/presentation/widgets/selected_stops_panel_test.dart
 
 ### Implementation for User Story 4
 
