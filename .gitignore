@@ -1,5 +1,4 @@
 .claude
-.specify
 # Universal
 .DS_Store
 Thumbs.db
@@ -8,3 +7,6 @@ Thumbs.db
 *.log
 .env*
 node_modules/
+
+# Built artifacts for releases (debug APK goes to a GitHub release, not git)
+dist/
