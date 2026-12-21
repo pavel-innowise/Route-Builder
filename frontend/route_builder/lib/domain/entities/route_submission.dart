@@ -159,6 +159,19 @@ final class RouteSubmission {
   /// Content is locked once the route exists (research R9).
   bool get frozen => routeId != null;
 
+  /// The create request may have reached the service even though it failed
+  /// here (timeout, 5xx, unexpected body): a route may already exist, and
+  /// `POST /v1/routes` has no idempotency (D18). A connection that never
+  /// opened, a 4xx or a 429 is a definite "not created" (T084, FR-040b).
+  bool get createOutcomeUnknown =>
+      phase == SubmissionPhase.createFailed &&
+      switch (failure) {
+        TimeoutFailure() ||
+        ServerFailure() ||
+        UnexpectedResponseFailure() => true,
+        _ => false,
+      };
+
   bool get inFlight =>
       phase == SubmissionPhase.creating || phase == SubmissionPhase.notifying;
 

@@ -49,7 +49,11 @@ each stop (`POST /v1/routes/{id}/notify`). The staging service behaves different
 
 - If `POST /v1/routes` times out after the server created the route, the next Finish creates
   another one. The first stays as an orphan draft that nobody was notified about. This is harmless
-  for the driver and is the price of never notifying twice.
+  for the driver and is the price of never notifying twice. Since convergence task T084, a timeout,
+  5xx or unreadable create answer shows its own banner ("No answer from the server. The route may
+  have been created…"), separate from a definite "Couldn't create the route." (spec FR-040b).
+- After a `404 route_not_found`, every stop is notified again on the new route, including stops
+  already sent on the lost one. This is the one exception to "exactly once" (spec SC-009, T085).
 - Notifying sequentially is slower than in parallel (0.6–1.5 s per stop, D23), but it stays inside
   the rate limit and failures happen in a predictable order.
 - After a `404`, the user must press Finish again; the old route is gone on the server anyway.

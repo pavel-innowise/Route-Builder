@@ -96,13 +96,33 @@ void main() {
 
   test('create failure: banner, editable, Back allowed', () async {
     fillAll();
-    repo.createResults.add(const Err(ServerFailure(500)));
+    repo.createResults.add(const Err(ValidationFailure()));
     await provider.finish();
     expect(provider.banner, InstructionsBanner.createFailed);
     expect(provider.bannerMessage, AppStrings.createRouteFailed);
     expect(provider.readOnly, isFalse);
     expect(provider.canPop, isTrue);
     expect(provider.isLeaving, isFalse);
+  });
+
+  test(
+    'create timeout: unknown-outcome banner, still editable (T084)',
+    () async {
+      fillAll();
+      repo.createResults.add(const Err(TimeoutFailure()));
+      await provider.finish();
+      expect(provider.banner, InstructionsBanner.createUnknown);
+      expect(provider.bannerMessage, AppStrings.createRouteUnknown);
+      expect(provider.readOnly, isFalse);
+      expect(provider.canPop, isTrue);
+    },
+  );
+
+  test('no connection on create keeps the definite banner (T084)', () async {
+    fillAll();
+    repo.createResults.add(const Err(NetworkFailure()));
+    await provider.finish();
+    expect(provider.banner, InstructionsBanner.createFailed);
   });
 
   test('partial notify: names in the banner, frozen, Back blocked', () async {

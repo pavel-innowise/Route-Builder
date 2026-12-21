@@ -68,6 +68,9 @@ abstract final class AppStrings {
       'Adding a photo of the drop-off point is coming soon.';
   static const String routeSent = 'Route sent to the driver.';
   static const String createRouteFailed = 'Couldn\'t create the route.';
+  static const String createRouteUnknown =
+      'No answer from the server. The route may have been created without '
+      'notifying the driver. Finish again to send it.';
   static const String notSentToDriver = 'Not sent to the driver';
   static const String routeLost =
       'The route could not be found. Finish again to resend it.';

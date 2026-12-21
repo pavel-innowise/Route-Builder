@@ -171,6 +171,34 @@ void main() {
     },
   );
 
+  group('create outcome (T084, FR-040b)', () {
+    for (final (name, failure) in <(String, StopsFailure)>[
+      ('timeout', const TimeoutFailure()),
+      ('5xx', const ServerFailure(503)),
+      ('unexpected body', const UnexpectedResponseFailure('no id')),
+    ]) {
+      test('$name on create is an unknown outcome', () async {
+        repo.createResults.add(Err(failure));
+        final result = await run();
+        expect(result.phase, SubmissionPhase.createFailed);
+        expect(result.createOutcomeUnknown, isTrue);
+        expect(result.frozen, isFalse);
+      });
+    }
+
+    for (final (name, failure) in <(String, StopsFailure)>[
+      ('no connection', const NetworkFailure()),
+      ('422', const ValidationFailure()),
+      ('429', const RateLimitedFailure(Duration(seconds: 5))),
+    ]) {
+      test('$name on create is a definite failure', () async {
+        repo.createResults.add(Err(failure));
+        final result = await run();
+        expect(result.createOutcomeUnknown, isFalse);
+      });
+    }
+  });
+
   test('429 on create sets the retry time', () async {
     repo.createResults.add(
       const Err(RateLimitedFailure(Duration(seconds: 10))),
