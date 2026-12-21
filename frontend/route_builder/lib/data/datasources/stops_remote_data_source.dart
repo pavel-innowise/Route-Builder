@@ -1,8 +1,7 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 
 import '../../core/network/api_config.dart';
+import '../../core/network/json_body.dart';
 import '../models/stops_page_dto.dart';
 
 /// `GET /v1/stops` (contracts/stops-api.md).
@@ -31,15 +30,6 @@ class StopsRemoteDataSource {
     return StopsPageDto.fromJson(decodeBody(response.data));
   }
 
-  /// Bodies arrive as text (`get<String>` makes Dio skip JSON decoding) so malformed JSON is caught
-  /// here and reported as a [FormatException].
-  static Object? decodeBody(Object? data) {
-    if (data is String) {
-      if (data.trim().isEmpty) {
-        throw const FormatException('empty response body');
-      }
-      return jsonDecode(data);
-    }
-    return data;
-  }
+  /// See [decodeJsonBody].
+  static Object? decodeBody(Object? data) => decodeJsonBody(data);
 }

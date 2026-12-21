@@ -34,24 +34,7 @@ class StopsRepositoryImpl implements StopsRepository {
       );
       return Ok(StopMapper.pageToDomain(dto, page: page, pageSize: pageSize));
     } on DioException catch (e) {
-      final body = e.response?.data;
-      if (e.type == DioExceptionType.badResponse && body is String) {
-        // Error bodies arrive as text; decode defensively for request_id/fields.
-        Object? decoded;
-        try {
-          decoded = StopsRemoteDataSource.decodeBody(body);
-        } on FormatException {
-          decoded = null;
-        }
-        return Err(
-          FailureMapper.fromStatus(
-            e.response?.statusCode,
-            decoded,
-            retryAfter: e.response?.headers.value('retry-after'),
-          ),
-        );
-      }
-      return Err(FailureMapper.fromDio(e));
+      return Err(FailureMapper.fromDioWithBody(e));
     } on FormatException catch (e) {
       return Err(FailureMapper.fromFormat(e));
     }
