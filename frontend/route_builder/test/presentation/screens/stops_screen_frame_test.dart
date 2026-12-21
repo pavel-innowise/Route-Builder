@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:route_builder/domain/entities/stops_failure.dart';
 import 'package:route_builder/presentation/screens/stops_screen.dart';
+import 'package:route_builder/presentation/widgets/alphabet_bar.dart';
 import 'package:route_builder/presentation/widgets/route_header.dart';
 import 'package:route_builder/presentation/widgets/stop_row.dart';
 import 'package:route_builder/presentation/widgets/stops_error_state.dart';
@@ -162,5 +163,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(StopsScreen.loadMoreRetryKey), findsNothing);
     expect(h.stops.stops, hasLength(51));
+  });
+
+  testWidgets('an alphabet jump never loads the next page (T082, FR-039)', (
+    tester,
+  ) async {
+    final repo = ManualStopsRepository();
+    final h = await pumpStopsScreen(tester, repo, settle: false);
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    repo.last.succeed([
+      for (var i = 0; i < 50; i++)
+        stop('s$i', '${letters[i % 26]} stop ${i.toString().padLeft(2, '0')}'),
+    ]);
+    await tester.pump();
+    await tester.pump();
+    expect(repo.calls, hasLength(1));
+    await tester.tap(find.byKey(AlphabetBar.letterKey('Z')));
+    await tester.pump();
+    await tester.pump();
+    expect(repo.calls, hasLength(1), reason: 'the jump must not page');
+    expect(h.stops.isLoadingMore, isFalse);
+    // A normal scroll near the end still loads more.
+    await tester.drag(find.byKey(StopsScreen.listKey), const Offset(0, -300));
+    await tester.pump();
+    expect(repo.calls, hasLength(2));
   });
 }

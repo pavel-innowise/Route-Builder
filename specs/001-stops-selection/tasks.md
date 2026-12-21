@@ -293,3 +293,12 @@ then T051 → T055
 - [P] = different files and no dependency on unfinished tasks.
 - Commit after each task or group of related tasks. Stop at any checkpoint to check the story on its own.
 - Never report a check as passed if it was not run (Constitution, Definition of Done).
+
+## Phase 9: Convergence
+
+- [ ] T079 Run quickstart checks 1–18 by hand on an Android device or emulator against `node backend/server.js`, record pass/fail for each check in validation.md, and add any new discrepancies to docs/api-notes.md per T078, Constitution Definition of Done (missing)
+- [X] T080 Add provider and widget tests for a failed search: the error state and Retry are shown, the selection, panel and header survive, and Retry runs the active query again, in frontend/route_builder/test/presentation/ per FR-044, Constitution VII (partial)
+- [ ] T081 Add an integration check that hits a known backend failure (429 after 30 requests) and shows the error state, the Retry countdown and recovery with the selection kept, in frontend/route_builder/integration_test/stops_flow_test.dart per Constitution VII, T071 (partial)
+- [X] T082 Stop an alphabet jump from triggering load-more in frontend/route_builder/lib/presentation/screens/stops_screen.dart, and prove it with a multi-page widget test per FR-039 (partial)
+- [X] T083 Update FR-023, FR-024, US1/AC3, US1/AC6 and the Assumptions in spec.md to match docs/decisions.md rows 1–2 (the initials avatar stays, the pill replaces the phone) and the updated FR-002 (provisional total), and remove the duplicated "List order" sentence per FR-002, FR-023, FR-024 (contradicts)
+- [ ] T084 Measure the alphabet-jump time and select/Save frame latency on a device in profile mode, and record the numbers in validation.md per SC-003, SC-009, T076 (partial)

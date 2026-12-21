@@ -146,7 +146,27 @@ class _StopsScreenState extends State<StopsScreen> {
     final compact = _compactHeader ? offset > 8 : offset > 24;
     if (compact != _compactHeader) setState(() => _compactHeader = compact);
     _updateCurrentLetter();
+    // An alphabet jump moves the list but must not page (FR-039, T082).
+    // Paging resumes with the next scroll the user makes.
+    if (_jumpingToLetter) return;
+    _pagingPausedByJump = false;
     _maybeLoadMore();
+  }
+
+  /// True only inside [_jumpToLetter]'s `jumpTo`.
+  bool _jumpingToLetter = false;
+
+  /// Set by an alphabet jump, cleared by the next user scroll.
+  bool _pagingPausedByJump = false;
+
+  /// A drag on the list resumes paging after a jump, even when the list is
+  /// already at its end and the offset does not change.
+  bool _onUserScrollStart(ScrollStartNotification n) {
+    if (n.dragDetails != null && _pagingPausedByJump) {
+      _pagingPausedByJump = false;
+      _maybeLoadMore();
+    }
+    return false;
   }
 
   void _updateCurrentLetter() {
@@ -177,7 +197,13 @@ class _StopsScreenState extends State<StopsScreen> {
       0.0,
       position.maxScrollExtent,
     );
-    _scroll.jumpTo(target);
+    _jumpingToLetter = true;
+    _pagingPausedByJump = true;
+    try {
+      _scroll.jumpTo(target);
+    } finally {
+      _jumpingToLetter = false;
+    }
     setState(() => _currentLetter = letter);
   }
 
@@ -228,7 +254,7 @@ class _StopsScreenState extends State<StopsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _updateCurrentLetter();
-      _maybeLoadMore();
+      if (!_pagingPausedByJump) _maybeLoadMore();
     });
 
     final showAlphabet =
@@ -249,33 +275,36 @@ class _StopsScreenState extends State<StopsScreen> {
           Expanded(
             child: Stack(
               children: [
-                CustomScrollView(
-                  key: StopsScreen.listKey,
-                  controller: _scroll,
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: _MeasureSize(
-                        onChange: (size) {
-                          _topBlockHeight = size.height;
-                          _updateCurrentLetter();
-                        },
-                        child: _ClampedText(
-                          child: _TopBlock(
-                            controller: _search,
-                            searching: list.isSearchActive,
-                            onQueryChanged: list.onQueryChanged,
-                            onClear: () {
-                              _search.clear();
-                              list.clearQuery();
-                            },
+                NotificationListener<ScrollStartNotification>(
+                  onNotification: _onUserScrollStart,
+                  child: CustomScrollView(
+                    key: StopsScreen.listKey,
+                    controller: _scroll,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: _MeasureSize(
+                          onChange: (size) {
+                            _topBlockHeight = size.height;
+                            _updateCurrentLetter();
+                          },
+                          child: _ClampedText(
+                            child: _TopBlock(
+                              controller: _search,
+                              searching: list.isSearchActive,
+                              onQueryChanged: list.onQueryChanged,
+                              onClear: () {
+                                _search.clear();
+                                list.clearQuery();
+                              },
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    ..._content(list),
-                  ],
+                      ..._content(list),
+                    ],
+                  ),
                 ),
                 if (showAlphabet)
                   Positioned(
