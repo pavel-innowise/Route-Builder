@@ -37,10 +37,10 @@ header, list rows, selected-stops panel and Continue button change at every step
 
 1. **Given** the screen is open with no stops selected, **When** it renders, **Then** the header shows the route name, total packages and total stops (e.g. "38 packages | 14 stops"), the One stop / Multi-stop block is visible, the selected-stops panel is hidden, and the Continue button reads "Continue (0 stops)" and is disabled.
 2. **Given** no stops are selected, **When** the user taps the Instructions tab or the Continue button, **Then** nothing happens and the user stays on Stops.
-3. **Given** Multi-stop mode and no selection, **When** the user taps a stop, **Then** the stop becomes selected, its identifier badge is replaced by its package count (e.g. "1×"), the mode block disappears, the header shows only the packages in selected stops, the selected-stops panel appears with that stop, and the button reads "Continue (1 stop)" and is enabled.
+3. **Given** Multi-stop mode and no selection, **When** the user taps a stop, **Then** the stop becomes selected, its phone number is replaced by its package-count pill (e.g. "1×") while the initials avatar stays, the mode block disappears, the header shows only the packages in selected stops, the selected-stops panel appears with that stop, and the button reads "Continue (1 stop)" and is enabled.
 4. **Given** Multi-stop mode with stops selected, **When** the user taps more unselected stops, **Then** each one is added to the selection, and the header total, panel and button count update.
 5. **Given** One stop mode with stop A selected, **When** the user taps stop B, **Then** A is deselected and B becomes the only selected stop, and every dependent element updates.
-6. **Given** a selected stop in either mode, **When** the user taps its row again, **Then** it is deselected, its identifier badge comes back, and it leaves the panel.
+6. **Given** a selected stop in either mode, **When** the user taps its row again, **Then** it is deselected, its phone number comes back in place of the pill, and it leaves the panel.
 7. **Given** exactly one stop is selected, **When** the user deselects it (from the row or the panel), **Then** the screen returns to the Default state: header shows total packages and total stops, the mode block reappears, the panel hides, and Continue is disabled.
 8. **Given** at least one stop is selected, **When** the user presses Continue or taps the Instructions tab, **Then** both actions do the same thing: they pass the current set of selected stop identifiers with their saved package counts to the Instructions step and move there.
 
@@ -192,10 +192,10 @@ hand, and repeat during a search.
 
 **Stop list**
 
-- **FR-023**: The list MUST show each stop as a row with its identifier badge, name, address and phone number.
+- **FR-023**: The list MUST show each stop as a row with its initials avatar, name, address and phone number.
 - **FR-023a**: The list MUST load stops page by page. The first page loads when the screen opens, or when a new search query is sent. The next page loads automatically as the user scrolls near the end of the loaded stops, until the backend reports there are no more. A loading indicator MUST show at the end of the list while a page is loading. If loading a later page fails, the stops already loaded MUST stay, and an inline retry MUST be offered at the end of the list.
-- **FR-024**: Tapping an unselected row MUST select the stop, add it to the selection, and replace the identifier badge with the package-count badge (e.g. "1×").
-- **FR-025**: Tapping a selected row MUST deselect the stop, remove it from the selection, and bring back the identifier badge.
+- **FR-024**: Tapping an unselected row MUST select the stop, add it to the selection, and replace the phone number with the package-count pill (e.g. "1×"); the initials avatar stays (docs/decisions.md row 1).
+- **FR-025**: Tapping a selected row MUST deselect the stop, remove it from the selection, and bring back the phone number.
 - **FR-026**: Every select or deselect action MUST update the header, list rows, selected-stops panel, tabs and Continue button together.
 - **FR-027**: A newly selected stop MUST start with a package count of 1, whatever its `packages_max`. A stop that is deselected and selected again starts at 1 again: its earlier saved count is not remembered.
 
@@ -258,12 +258,12 @@ hand, and repeat during a search.
 ## Assumptions
 
 - **Source of the stops**: stops come from the dispatcher's address book on the backend (`GET /v1/stops` in `backend/API.md`). That service supports search across name, address and phone digits, returns results a page at a time (at most 50 per page), and limits each client to 30 requests per minute. The screen loads pages as the user scrolls (confirmed in Clarifications, 2026-12-20). The page size is decided in planning.
-- **Header totals**: "total stops" is the address book total reported by the backend, so it is exact from the first page. "Total packages" is the sum of `packages_max` across the stops loaded so far (confirmed in Clarifications, 2026-12-20). It matches the design figure only once every page is loaded. The backend has no "current package count" per stop. This rule is kept separate so it can be changed if the backend adds real counts later.
+- **Header totals**: "total stops" follows FR-002: the backend's `total` is shown only as a provisional figure until the end of the list is reached, then the app's own count of unique stops replaces it (ADR 0001). "Total packages" is the sum of `packages_max` across the stops loaded so far (confirmed in Clarifications, 2026-12-20). It matches the design figure only once every page is loaded. The backend has no "current package count" per stop. This rule is kept separate so it can be changed if the backend adds real counts later.
 - **Starting package count**: a newly selected stop always starts at 1 package (confirmed in Clarifications, 2026-12-20). The design's example values (e.g. 12×, 3×) are read as counts the user has edited. As a result, the header total after selecting stops is usually smaller than the Default total, which is based on `packages_max`.
 - **Upper limit**: the stop's maximum packages per drop (`packages_max`) is the upper limit for its package count. When the value is missing or invalid, only the minimum of 1 applies.
 - **Route name**: the backend has no endpoint for a draft route's name, so the header shows the fixed text "Morning route — Central area" from the design (confirmed in Clarifications, 2026-12-20). The text is kept in one place so it can be replaced by a real source later. It is not editable on this screen.
-- **Identifier badge**: for unselected stops, the badge shows the first letter of the stop name (e.g. "F" for Flower Lakes), as in the design.
-- **List order**: checked against the real backend: it does **not** sort stops by name (`research.md` D1). The app sorts the loaded stops by name itself, ignoring case, so letter groups are ordered within the loaded stops. Names whose first character is not A–Z are grouped after Z and have no letter in the bar. The discrepancy is recorded in `docs/api-notes.md`. Names whose first character is not A–Z are grouped after Z and have no letter in the bar.
+- **Initials avatar**: every row shows a 40 px avatar with the first letters of the first two words of the name, skipping "The/A/An" (e.g. "FL" for Flower Lakes), as in the design (docs/decisions.md row 2).
+- **List order**: checked against the real backend: it does **not** sort stops by name (`research.md` D1). The app sorts the loaded stops by name itself, ignoring case, so letter groups are ordered within the loaded stops. Names whose first character is not A–Z are grouped after Z and have no letter in the bar. The discrepancy is recorded in `docs/api-notes.md`.
 - **Default mode**: the screen opens in One stop mode, as the approved design shows it active in the Default state. The mode labels follow the design: "One stop / Single delivery" and "Multi-stop route / Several stops". The selected mode is not remembered after the screen is closed.
 - **Highlighting**: matches are highlighted ignoring case, in name, address and phone. When the backend matched on phone digits only (e.g. the query "7700 900" against "07700 900075"), a highlight is shown wherever the typed text appears in the displayed phone number.
 - **Selection persistence**: the selection lives only while the user is building this route. Saving drafts across app restarts is out of scope.
