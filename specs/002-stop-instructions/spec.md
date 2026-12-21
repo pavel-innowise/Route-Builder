@@ -179,7 +179,7 @@ parcel should be left.
 - **Removing the active card after a Finish attempt**: the warning state of the remaining cards is kept.
 - **Back to Stops and returning**: instructions typed for stops that are still selected are kept for the rest of the session; stops that were deselected on Stops lose their instructions; newly selected stops arrive with empty fields.
 - **App sent to the background**: on return, the typed instructions are still there.
-- **Hand-over fails** (for example, no connection): if the route was not created, the user stays with all instructions intact and can retry (FR-040b). If the route was created but some stops were not notified, only those stops are retried, with no duplicate route or duplicate notification (FR-040c).
+- **Hand-over fails** (for example, no connection): if the route was not created, the user stays with all instructions intact and can retry (FR-040b). If the create request got no usable answer, the route may exist on the server: the message says so, and a retry may leave that route behind as an unnotified draft. If the route was created but some stops were not notified, only those stops are retried, with no duplicate route or duplicate notification (FR-040c).
 - **Back during hand-over**: going back is not possible while Finish is in progress, nor while a created route still has stops the driver was not notified about (FR-041). If the service no longer knows the route, the next Finish creates it again and Back becomes possible once the content is no longer locked.
 
 ## Requirements *(mandatory)*
@@ -250,7 +250,7 @@ parcel should be left.
 - **FR-039**: When every stop has instructions, pressing Finish instructions MUST hand over, for every stop in the route, its identifier, its saved package count and its instructions text.
 - **FR-040**: Handing over MUST create the route from the stops, package counts and instructions, and then notify the driver about every stop in the route. While this is in progress, the Finish instructions button MUST show a busy state and the user MUST NOT be able to edit or remove stops.
 - **FR-040a**: When the route is created and the driver is notified about every stop, the user MUST see a short success confirmation and MUST be returned to the Stops screen with no stops selected, ready to build a new route. The instructions of the finished route MUST be cleared.
-- **FR-040b**: If the route cannot be created, the user MUST stay on the screen with all instructions intact, see a clear error message, and be able to try again.
+- **FR-040b**: If the route cannot be created, the user MUST stay on the screen with all instructions intact, see a clear error message, and be able to try again. When the outcome is unknown (no answer in time, a server error or an unreadable answer), the message MUST say that the route may already have been created without notifying the driver. The service cannot be asked, and creating a route is not idempotent, so trying again may leave the earlier route on the server as a draft nobody was notified about (ADR 0003). A connection that could not be opened, or a rejected request, is reported as "not created".
 - **FR-040c**: If the route is created but the driver cannot be notified about one or more stops, the user MUST stay on the screen, see which stops the driver was not notified about, and be able to retry only those stops. Trying again MUST NOT create a second route or notify the driver twice about a stop that was already notified. After all stops are notified, FR-040a applies.
 
 **Navigation**
@@ -282,7 +282,7 @@ parcel should be left.
 - **SC-006**: In usability checks, at least 9 out of 10 dispatchers can tell which stop they are on and how many stops are left by looking at the screen, and can remove a stop by swipe on the first or second try.
 - **SC-007**: The screen matches design states 5, 6 and 7 on visual review, with no unapproved differences.
 - **SC-008**: A partial swipe that is released before the removal point never removes a stop.
-- **SC-009**: After a successful Finish, the driver has been notified about every stop of the route exactly once, in 100% of test cases, including cases where a retry was needed.
+- **SC-009**: After a successful Finish, the driver has been notified about every stop of the route exactly once, in 100% of test cases, including cases where a retry was needed. Exception: if the service loses a route mid-way (`404 route_not_found`), the route is created again and every stop is notified on the new route, including stops notified on the lost one. The lost route no longer exists for the driver (ADR 0003).
 
 ## Assumptions
 

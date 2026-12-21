@@ -1,6 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:route_builder/domain/entities/selection_mode.dart';
+import 'package:route_builder/domain/entities/stops_failure.dart';
+import 'package:route_builder/presentation/widgets/route_header.dart';
+import 'package:route_builder/presentation/widgets/selected_stops_panel.dart';
 import 'package:route_builder/presentation/widgets/stop_row.dart';
+import 'package:route_builder/presentation/widgets/stops_error_state.dart';
 import 'package:route_builder/presentation/widgets/stops_empty_state.dart';
 import 'package:route_builder/presentation/widgets/stops_search_field.dart';
 
@@ -122,4 +127,39 @@ void main() {
       expect(find.byKey(StopRow.rowKey('stp_1000')), findsNothing);
     },
   );
+
+  testWidgets('a failed search keeps the selection, panel and header (T080)', (
+    tester,
+  ) async {
+    final repo = InMemoryStopsRepository(stagingStops);
+    final h = await pumpStopsScreen(tester, repo);
+    h.selection.setMode(SelectionMode.multiStop);
+    h.selection.toggle(stagingStops[0]);
+    h.selection.toggle(stagingStops[8]);
+    await tester.pump();
+    final header = tester
+        .widget<Text>(find.byKey(RouteHeader.statsKey).first)
+        .data;
+
+    repo.nextFailure = const ServerFailure(500);
+    await search(tester, 'Tal');
+    expect(find.byKey(StopsErrorState.errorKey), findsOneWidget);
+    expect(h.selection.selection.count, 2);
+    expect(find.byKey(SelectedStopsPanel.panelKey), findsOneWidget);
+    expect(
+      find.byKey(SelectedStopsPanel.removeKey(stagingStops[8].id)),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(RouteHeader.statsKey).first).data,
+      header,
+    );
+
+    await tester.tap(find.byKey(StopsErrorState.retryKey));
+    await tester.pumpAndSettle();
+    expect(repo.queries.last, 'Tal');
+    expect(find.byKey(StopsErrorState.errorKey), findsNothing);
+    expect(find.byKey(StopRow.rowKey('stp_1008')), findsOneWidget);
+    expect(h.selection.selection.count, 2);
+  });
 }

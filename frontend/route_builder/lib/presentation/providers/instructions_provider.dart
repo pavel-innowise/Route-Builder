@@ -12,7 +12,13 @@ import 'instructions_draft_provider.dart';
 import 'selection_provider.dart';
 
 /// What the banner above Finish says (research R12).
-enum InstructionsBanner { none, createFailed, notNotified, routeLost }
+enum InstructionsBanner {
+  none,
+  createFailed,
+  createUnknown,
+  notNotified,
+  routeLost,
+}
 
 /// Coordinates the Instructions screen (data-model.md › InstructionsProvider).
 ///
@@ -87,7 +93,10 @@ class InstructionsProvider extends ChangeNotifier {
       : const <String>{};
 
   InstructionsBanner get banner => switch (_submission.phase) {
-    SubmissionPhase.createFailed => InstructionsBanner.createFailed,
+    SubmissionPhase.createFailed =>
+      _submission.createOutcomeUnknown
+          ? InstructionsBanner.createUnknown
+          : InstructionsBanner.createFailed,
     SubmissionPhase.partiallyNotified => InstructionsBanner.notNotified,
     SubmissionPhase.routeLost => InstructionsBanner.routeLost,
     _ => InstructionsBanner.none,
@@ -97,6 +106,7 @@ class InstructionsProvider extends ChangeNotifier {
   String? get bannerMessage => switch (banner) {
     InstructionsBanner.none => null,
     InstructionsBanner.createFailed => AppStrings.createRouteFailed,
+    InstructionsBanner.createUnknown => AppStrings.createRouteUnknown,
     InstructionsBanner.routeLost => AppStrings.routeLost,
     InstructionsBanner.notNotified => AppStrings.notNotified([
       for (final id in _submission.notSentIds) _nameOf(id),

@@ -152,4 +152,32 @@ void main() {
     expect(repo.creates, hasLength(1));
     expect(session.navigator.backToStopsCalls, 1);
   });
+
+  testWidgets('typed text survives the app going to the background (T086)', (
+    tester,
+  ) async {
+    session.draft.setText(a.id, '');
+    await pumpInstructionsScreen(tester, session, build: withSubmit(repo));
+    await tester.enterText(
+      find.byKey(InstructionsField.fieldKey(a.id)),
+      'Gate code 4321',
+    );
+    await tester.pump();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(field(tester, a.id).controller!.text, 'Gate code 4321');
+    expect(session.draft.textOf(a.id), 'Gate code 4321');
+    expect(find.text(AppStrings.counter(14, 200)), findsOneWidget);
+    expect(repo.creates, isEmpty);
+  });
 }

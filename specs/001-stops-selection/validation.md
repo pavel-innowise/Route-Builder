@@ -73,3 +73,17 @@ Accessibility:
 | 18 | `stops_screen_frame_test` (429 countdown), with a fake repository. Not tried against the live rate limit |
 
 No new backend discrepancies were found, so `docs/api-notes.md` is unchanged.
+
+## Re-run after convergence (2026-12-21)
+
+After the convergence tasks (T080, T082, T083): `flutter analyze` clean, `flutter test` **328 passed**.
+`instructions_flow_test.dart` passed on macOS against a fresh server.
+
+`stops_flow_test.dart` on macOS against a fresh server is **flaky on this machine**:
+
+| Code | Runs | Result |
+|------|------|--------|
+| This branch (after T080, T082) | 4 | 1 passed, 3 failed |
+| Commit `2dc96df` (before any convergence change) | 2 | 2 failed |
+
+Every failure except one is the same symptom: `enterText` in the search loop never reached the field (`raw` query still the previous one). This is the macOS test-window focus problem described in `specs/002-stop-instructions/validation.md` ("Flaky run"). The other failure (on `2dc96df`) found three `3×` widgets where one was expected. Neither failure involves the alphabet bar or paging that T082 changed. The search-loop fix used in 002 (setting text through the provider after a focus change) has **not** been applied to this test yet. Still not run on an Android device or emulator (T079).

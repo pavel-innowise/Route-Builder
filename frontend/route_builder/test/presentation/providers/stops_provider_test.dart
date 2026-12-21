@@ -196,6 +196,35 @@ void main() {
       });
     });
 
+    test('a failed search shows the error; Retry runs the same query (T080, FR-044)', () {
+      fakeAsync((async) {
+        final p = build();
+        p.loadFirstPage();
+        repo.last.succeed([stop('a', 'Alpha'), stop('t', 'Tal Optic')]);
+        async.flushMicrotasks();
+
+        p.onQueryChanged('Tal');
+        async.elapse(const Duration(milliseconds: 350));
+        repo.last.fail(const ServerFailure(500));
+        async.flushMicrotasks();
+        expect(p.status, StopsStatus.error);
+        expect(p.failure, isA<ServerFailure>());
+        expect(p.activeQuery, 'Tal');
+
+        p.retry();
+        async.flushMicrotasks();
+        expect(
+          repo.last.query,
+          'Tal',
+          reason: 'Retry re-runs the active query',
+        );
+        repo.last.succeed([stop('t', 'Tal Optic')]);
+        async.flushMicrotasks();
+        expect(p.status, StopsStatus.ready);
+        expect(p.stops.map((s) => s.id), ['t']);
+      });
+    });
+
     test('letter case is kept', () {
       fakeAsync((async) {
         final p = build();

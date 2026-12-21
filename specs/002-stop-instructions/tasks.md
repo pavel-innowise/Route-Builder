@@ -312,3 +312,9 @@ then T067 → T068 → T070 → T071
 - [P] = different files and no dependency on unfinished tasks.
 - Commit after each task or group of related tasks. Stop at any checkpoint to check the story on its own.
 - Never report a check as passed if it was not run (Constitution, Definition of Done).
+
+## Phase 10: Convergence
+
+- [X] T084 Treat a timeout, connection error or 5xx on `POST /v1/routes` as an unknown outcome, separate from a definite failure: show its own message that a route may already exist, add the state to RouteSubmission and SubmitRoute with tests, and record the orphan-route trade-off from ADR 0003 in spec.md FR-040b and the edge cases per FR-040b, FR-040c, Edge Cases "Hand-over fails", D18 (partial)
+- [X] T085 Make SC-009 consistent with `AttemptRouteLost` handling: either keep stops already sent as sent when the route is created again, or state the exception in SC-009 and ADR 0003 per SC-009, Edge Cases "Back during hand-over" (contradicts)
+- [X] T086 Add a widget test that types into a card, runs the app lifecycle through inactive → hidden → paused → resumed, and checks the field text and counter are unchanged, in frontend/route_builder/test/presentation/screens/ per FR-023, SC-004, T033 (partial)
