@@ -6,10 +6,14 @@ III). It is not repeated here.
 
 ## Routes (GoRouter, `app/router/`)
 
+Both routes live in a `ShellRoute` that provides the session's `SelectionProvider` and
+`InstructionsDraftProvider` (updated by feature 002: the selection is shared with Instructions, so
+it now lives in the shell instead of the Stops route).
+
 | Name | Path | Input | Notes |
 |------|------|-------|-------|
 | `stops` | `/stops` | none | Initial location |
-| `instructions` | `/instructions` | `extra: InstructionsArgs` (required) | Placeholder screen in this feature. If `extra` is missing or invalid, it redirects to `/stops` |
+| `instructions` | `/instructions` | `extra: InstructionsArgs` (required) | `InstructionsScreen` (feature 002; it replaced this feature's placeholder). If `extra` is missing or invalid, or the shared selection is empty, it redirects to `/stops` |
 
 ## Hand-off to Instructions (FR-008, FR-037, SC-007)
 
@@ -21,6 +25,14 @@ Continue and the Instructions tab both call `SelectionProvider.continueToInstruc
 3. `pushNamed('instructions', extra: args)`. Pushing (not `goNamed`) keeps the Stops screen on the
    stack, so Back returns with the selection intact (docs/decisions.md). The navigation call is passed in through a
    navigator abstraction, so the provider can be tested without a widget tree.
+
+`AppNavigator` (feature 002 added the last two):
+
+| Method | Used for |
+|--------|----------|
+| `goToInstructions(InstructionsArgs)` | Continue and the Instructions tab |
+| `backToStops()` | Instructions → Stops: pops when it can, otherwise goes to `/stops` |
+| `showMessage(String)` | App-level snackbar that stays visible across navigation |
 
 The payload lines up with the `POST /v1/routes` request (`stop_id`, `packages`). Instructions adds
 `instructions` later.
