@@ -23,6 +23,25 @@ abstract final class AppColors {
   /// Popover shadow: rgba(10, 25, 35, 0.20).
   static const Color popoverShadow = Color(0x330A1923);
 
+  // Screen 2 · Instructions (research R11, design states 5–7).
+  static const Color feedBackground = Color(0xFFCBD7DD);
+
+  /// Decorative circles: rgba(13, 110, 118, 0.10).
+  static const Color feedDecor = Color(0x1A0D6E76);
+  static const Color cardSurface = Color(0xFFF7FAFB);
+
+  /// Card shadow: rgba(10, 25, 35, 0.18), 0 8 24.
+  static const Color cardShadow = Color(0x2E0A1923);
+  static const Color warning = Color(0xFFB4762A);
+  static const Color warningText = Color(0xFF8A5A1E);
+  static const Color removeArea = Color(0xFF33454F);
+  static const Color indicatorDot = Color(0xFFBFCCD2);
+  static const Color photoStripeA = Color(0xFFDCE4E8);
+  static const Color photoStripeB = Color(0xFFE9EEF1);
+
+  /// Photo label strip: rgba(22, 35, 46, 0.62).
+  static const Color photoLabelScrim = Color(0x9E16232E);
+
   /// Avatar backgrounds, cycled by stop id (as in the design's rows).
   static const List<Color> avatarPalette = <Color>[
     Color(0xFFDCEAEA),

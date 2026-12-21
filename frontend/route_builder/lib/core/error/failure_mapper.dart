@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../domain/entities/stops_failure.dart';
+import '../network/json_body.dart';
 import '../network/retry_interceptor.dart';
 
 /// Central mapping of infrastructure errors to domain errors
@@ -30,6 +31,26 @@ abstract final class FailureMapper {
             ? UnexpectedResponseFailure((e.error as FormatException).message)
             : const NetworkFailure();
     }
+  }
+
+  /// Like [fromDio], but decodes a text error body first so `request_id`
+  /// and `fields` are read (error bodies arrive as text).
+  static StopsFailure fromDioWithBody(DioException e) {
+    final body = e.response?.data;
+    if (e.type == DioExceptionType.badResponse && body is String) {
+      Object? decoded;
+      try {
+        decoded = decodeJsonBody(body);
+      } on FormatException {
+        decoded = null;
+      }
+      return fromStatus(
+        e.response?.statusCode,
+        decoded,
+        retryAfter: e.response?.headers.value('retry-after'),
+      );
+    }
+    return fromDio(e);
   }
 
   static StopsFailure fromStatus(
