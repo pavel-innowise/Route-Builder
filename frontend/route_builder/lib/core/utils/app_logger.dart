@@ -1,10 +1,21 @@
 import 'dart:developer' as developer;
 
-/// Central logging. Never pass personal data (names, phones, addresses) or
-/// secrets (Constitution VI).
+import 'package:flutter/foundation.dart';
+
+/// Central logging. Never pass personal data (names, phones, addresses,
+/// instructions text) or secrets (Constitution VI).
 abstract final class AppLogger {
-  static void warn(String message) =>
-      developer.log(message, name: 'route_builder', level: 900);
-  static void info(String message) =>
-      developer.log(message, name: 'route_builder', level: 800);
+  /// Receives every message as well, so tests can check what is logged.
+  @visibleForTesting
+  static void Function(String message)? sink;
+
+  static void warn(String message) {
+    sink?.call(message);
+    developer.log(message, name: 'route_builder', level: 900);
+  }
+
+  static void info(String message) {
+    sink?.call(message);
+    developer.log(message, name: 'route_builder', level: 800);
+  }
 }

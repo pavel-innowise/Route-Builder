@@ -50,4 +50,25 @@ void main() {
       RouteStopDraft(stopId: 'a', packages: 1, name: 'Alpha'),
     ]);
   });
+
+  test('clear empties the selection, keeps the mode and notifies once', () {
+    p.setMode(SelectionMode.multiStop);
+    p.toggle(stop('a', 'Alpha'));
+    p.toggle(stop('b', 'Beta'));
+    notifications = 0;
+    p.clear();
+    expect(p.selection.isEmpty, isTrue);
+    expect(p.selection.mode, SelectionMode.multiStop);
+    expect(notifications, 1);
+    p.clear();
+    expect(notifications, 1, reason: 'already empty');
+  });
+
+  test('removeStop removes one stop', () {
+    p.setMode(SelectionMode.multiStop);
+    p.toggle(stop('a', 'Alpha'));
+    p.toggle(stop('b', 'Beta'));
+    p.removeStop('a');
+    expect(p.selection.items.map((s) => s.stop.id), ['b']);
+  });
 }

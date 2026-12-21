@@ -43,4 +43,41 @@ abstract final class AppStrings {
       'The server sent an unexpected response.';
   static String retryIn(int seconds) => 'Retry in ${seconds}s';
   static const String loadMoreFailed = 'Couldn\'t load more stops.';
+
+  // Screen 2 · Instructions (contracts/instructions-screen-ui.md).
+  static const String photosFromLastDelivery = 'Photos from the last delivery';
+  static const String instructionsPlaceholder =
+      'Special instructions for the driver…';
+  static const String clearAll = 'Clear all';
+  static const String dropOffPhoto = 'Photo of the drop-off point';
+  static const String instructionsCaption =
+      'Instructions save automatically and go to the driver when you finish';
+  static const String instructionsMissing =
+      'Add instructions for this stop before finishing';
+  static const String removeFromRoute = 'Remove from route';
+  static const String finishInstructions = 'Finish instructions';
+  static const String photoEntrance = 'Entrance';
+  static const String photoParking = 'Parking';
+  static const String photoBackDoor = 'Back door';
+  static const String photo = 'Photo';
+
+  // Not designed (research R11, R12; docs/decisions.md).
+  static const String noPhotos = 'No photos from the last delivery';
+  static const String photosFailed = 'Couldn\'t load photos.';
+  static const String dropOffComingSoon =
+      'Adding a photo of the drop-off point is coming soon.';
+  static const String routeSent = 'Route sent to the driver.';
+  static const String createRouteFailed = 'Couldn\'t create the route.';
+  static const String notSentToDriver = 'Not sent to the driver';
+  static const String routeLost =
+      'The route could not be found. Finish again to resend it.';
+  static String notNotified(List<String> names) =>
+      'The driver wasn\'t notified about '
+      '${names.length == 1 ? '1 stop' : '${names.length} stops'}: '
+      '${names.join(', ')}.';
+
+  static String counter(int count, int max) => '$count/$max';
+  static String stopPosition(int index, int count) => 'Stop $index of $count';
+  static String instructionsFieldLabel(int count, int max) =>
+      'Special instructions for the driver, $count of $max characters';
 }

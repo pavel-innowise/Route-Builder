@@ -20,8 +20,17 @@ class FakeReply {
       body = null,
       headers = const <String, List<String>>{};
 
+  /// Raw bytes with the given content type (photo images).
+  FakeReply.bytes(this.status, List<int> data, String contentType)
+    : body = null,
+      bytes = Uint8List.fromList(data),
+      headers = <String, List<String>>{
+        Headers.contentTypeHeader: <String>[contentType],
+      };
+
   final int status;
   final String? body;
+  Uint8List? bytes;
   final Map<String, List<String>> headers;
   DioExceptionType? errorType;
 }
@@ -47,6 +56,14 @@ class FakeHttpAdapter implements HttpClientAdapter {
     final reply = replies.removeAt(0);
     if (reply.errorType != null) {
       throw DioException(requestOptions: options, type: reply.errorType!);
+    }
+    final bytes = reply.bytes;
+    if (bytes != null) {
+      return ResponseBody.fromBytes(
+        bytes,
+        reply.status,
+        headers: reply.headers,
+      );
     }
     return ResponseBody.fromString(
       reply.body ?? '',

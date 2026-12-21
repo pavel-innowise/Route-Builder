@@ -131,6 +131,76 @@ abstract final class AppTypography {
   static final TextStyle emptyTitle = _s(16, 22, weight: FontWeight.w700);
   static final TextStyle emptyBody = _s(13, 18, color: AppColors.textSecondary);
 
+  // Screen 2 · Instructions (research R11).
+  static final TextStyle cardName = _s(15, 23);
+  static final TextStyle cardPackages = _s(
+    13,
+    17,
+    weight: FontWeight.w500,
+    color: AppColors.primary,
+    family: mono,
+  );
+  static final TextStyle cardAddress = _s(11, 15, color: AppColors.primary);
+  static final TextStyle cardSectionLabel = _s(
+    11,
+    15,
+    color: AppColors.textSecondary,
+  );
+  static final TextStyle instructionsText = _s(15, 23);
+  static final TextStyle instructionsPlaceholder = _s(
+    15,
+    23,
+    color: AppColors.textSecondary,
+  );
+  static final TextStyle counter = _s(
+    12,
+    16,
+    color: AppColors.textSecondary,
+    family: mono,
+  );
+  static final TextStyle clearAll = _s(
+    12,
+    16,
+    color: AppColors.textSecondary,
+  ).copyWith(decoration: TextDecoration.underline);
+  static final TextStyle clearAllInactive = _s(
+    12,
+    16,
+    color: AppColors.buttonDisabledText,
+  ).copyWith(decoration: TextDecoration.underline);
+  static final TextStyle warning = _s(12, 16, color: AppColors.warningText);
+  static final TextStyle warningIcon = _s(
+    10,
+    10,
+    weight: FontWeight.w700,
+    color: AppColors.surface,
+  );
+  static final TextStyle dropOffLabel = _s(14, 20);
+  static final TextStyle cardCaption = _s(
+    10.5,
+    14,
+    color: AppColors.textSecondary,
+  );
+  static final TextStyle photoLabel = _s(10, 14, color: AppColors.surface);
+  static final TextStyle removeLabel = _s(
+    14,
+    20,
+    weight: FontWeight.w700,
+    color: AppColors.surface,
+  );
+  static final TextStyle photosMessage = _s(
+    12,
+    16,
+    color: AppColors.textSecondary,
+  );
+  static final TextStyle photosRetry = _s(
+    12,
+    16,
+    weight: FontWeight.w500,
+    color: AppColors.primary,
+  ).copyWith(decoration: TextDecoration.underline);
+  static final TextStyle snackBar = _s(14, 20, color: AppColors.surface);
+
   static final TextStyle alphabetLetter = _s(
     9.5,
     11,
