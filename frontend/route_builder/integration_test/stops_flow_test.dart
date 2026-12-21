@@ -16,7 +16,7 @@ import 'package:route_builder/domain/entities/stop.dart';
 import 'package:route_builder/domain/services/stop_sorting.dart';
 import 'package:route_builder/presentation/providers/selection_provider.dart';
 import 'package:route_builder/presentation/providers/stops_provider.dart';
-import 'package:route_builder/presentation/screens/instructions_placeholder_screen.dart';
+import 'package:route_builder/presentation/screens/instructions_screen.dart';
 import 'package:route_builder/presentation/screens/stops_screen.dart';
 import 'package:route_builder/presentation/widgets/continue_button.dart';
 import 'package:route_builder/presentation/widgets/mode_switch.dart';
@@ -179,16 +179,12 @@ void main() {
     await tester.pump();
     expect(selection().selection.items.map((i) => i.stop.id), [almond.id]);
 
-    // Continue → Instructions placeholder with the right arguments.
+    // Continue → Instructions shows the selected stop with its saved count.
     await tester.tap(find.byKey(ContinueButton.buttonKey));
     await tester.pumpAndSettle();
-    expect(find.byKey(InstructionsPlaceholderScreen.screenKey), findsOneWidget);
-    final args = tester
-        .widget<InstructionsPlaceholderScreen>(
-          find.byType(InstructionsPlaceholderScreen),
-        )
-        .args;
-    expect(args.stops.map((s) => (s.stopId, s.packages)), [(almond.id, 3)]);
+    expect(find.byKey(InstructionsScreen.screenKey), findsOneWidget);
+    expect(find.byKey(InstructionsScreen.cardKey(almond.id)), findsOneWidget);
+    expect(find.text('3×'), findsOneWidget);
 
     // Back keeps the selection (Instructions is pushed).
     getIt<GoRouter>().pop();
