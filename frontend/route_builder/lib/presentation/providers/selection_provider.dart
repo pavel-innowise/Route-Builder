@@ -19,6 +19,13 @@ class SelectionProvider extends ChangeNotifier {
 
   void remove(String id) => _set(_selection.remove(id));
 
+  /// Removes a stop from the route (Instructions screen, FR-028).
+  void removeStop(String id) => remove(id);
+
+  /// Empties the selection and keeps the mode (after a successful Finish,
+  /// FR-040a).
+  void clear() => _set(_selection.isEmpty ? _selection : _selection.clear());
+
   /// Ignored while stops are selected (FR-010, FR-011).
   void setMode(SelectionMode mode) {
     try {

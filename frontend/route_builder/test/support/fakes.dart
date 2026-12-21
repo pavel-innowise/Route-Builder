@@ -1,6 +1,17 @@
 import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/painting.dart';
+import 'package:route_builder/domain/entities/delivery_photo.dart';
+import 'package:route_builder/domain/repositories/photos_repository.dart';
+import 'package:route_builder/presentation/widgets/photo_tile.dart';
 
 import 'package:route_builder/core/utils/clock.dart';
+import 'package:route_builder/core/utils/idempotency_keys.dart';
+import 'package:route_builder/domain/entities/created_route.dart';
+import 'package:route_builder/domain/entities/notify_outcome.dart';
+import 'package:route_builder/domain/entities/route_submission.dart';
+import 'package:route_builder/domain/repositories/routes_repository.dart';
 import 'package:route_builder/core/utils/result.dart';
 import 'package:route_builder/domain/entities/instructions_args.dart';
 import 'package:route_builder/domain/entities/stop.dart';
@@ -117,8 +128,17 @@ class InMemoryStopsRepository implements StopsRepository {
 
 class RecordingNavigator implements AppNavigator {
   final List<InstructionsArgs> calls = <InstructionsArgs>[];
+  int backToStopsCalls = 0;
+  final List<String> messages = <String>[];
+
   @override
   void goToInstructions(InstructionsArgs args) => calls.add(args);
+
+  @override
+  void backToStops() => backToStopsCalls++;
+
+  @override
+  void showMessage(String message) => messages.add(message);
 }
 
 class FakeClock implements Clock {
@@ -308,3 +328,158 @@ final List<Stop> stagingStops = <Stop>[
     address: '30 Queen St, Northbridge',
   ),
 ];
+
+/// Keys "k1", "k2", … in order.
+class SequentialKeys implements IdempotencyKeys {
+  int _n = 0;
+  @override
+  String next() => 'k${++_n}';
+}
+
+/// One recorded notify call.
+typedef NotifyCall = ({String routeId, String stopId, String key});
+
+/// Routes repository driven by scripts: create returns [createResults] in
+/// order (default: a new route each time), notify answers with [notifyScript]
+/// for the stop (default: sent). Calls can also be held with [holdCreate].
+class ScriptedRoutesRepository implements RoutesRepository {
+  final List<List<RouteSubmissionStop>> creates = <List<RouteSubmissionStop>>[];
+  final List<NotifyCall> notifies = <NotifyCall>[];
+  final List<Result<CreatedRoute, StopsFailure>> createResults =
+      <Result<CreatedRoute, StopsFailure>>[];
+  final Map<String, List<Result<NotifyOutcome, StopsFailure>>> notifyScript =
+      <String, List<Result<NotifyOutcome, StopsFailure>>>{};
+  Completer<void>? holdCreate;
+  int _routes = 0;
+
+  @override
+  Future<Result<CreatedRoute, StopsFailure>> createRoute(
+    List<RouteSubmissionStop> stops,
+  ) async {
+    creates.add(stops);
+    final hold = holdCreate;
+    if (hold != null) await hold.future;
+    if (createResults.isNotEmpty) return createResults.removeAt(0);
+    return Ok(CreatedRoute(id: 'rt_${2000 + _routes++}', status: 'draft'));
+  }
+
+  @override
+  Future<Result<NotifyOutcome, StopsFailure>> notifyDriver({
+    required String routeId,
+    required String stopId,
+    required String idempotencyKey,
+  }) async {
+    notifies.add((routeId: routeId, stopId: stopId, key: idempotencyKey));
+    final script = notifyScript[stopId];
+    if (script != null && script.isNotEmpty) return script.removeAt(0);
+    return const Ok(NotifySent());
+  }
+}
+
+/// Photos by stop id; unknown stops get `Ok([])`. [hold] keeps requests
+/// pending until completed. Records every request.
+class FakePhotosRepository implements PhotosRepository {
+  FakePhotosRepository([
+    Map<String, List<Result<List<DeliveryPhoto>, StopsFailure>>>? script,
+  ]) : script =
+           script ??
+           <String, List<Result<List<DeliveryPhoto>, StopsFailure>>>{};
+
+  final Map<String, List<Result<List<DeliveryPhoto>, StopsFailure>>> script;
+  final List<String> requests = <String>[];
+  final List<CancelSignal?> signals = <CancelSignal?>[];
+  Completer<void>? hold;
+
+  @override
+  Future<Result<List<DeliveryPhoto>, StopsFailure>> lastDeliveryPhotos(
+    String stopId, {
+    CancelSignal? cancel,
+  }) async {
+    requests.add(stopId);
+    signals.add(cancel);
+    final h = hold;
+    if (h != null) await h.future;
+    final queue = script[stopId];
+    if (queue != null && queue.isNotEmpty) return queue.removeAt(0);
+    return const Ok(<DeliveryPhoto>[]);
+  }
+}
+
+/// A 1×1 transparent PNG.
+final Uint8List onePixelPng = Uint8List.fromList(const <int>[
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
+]);
+
+/// In-memory images: every URL decodes [onePixelPng], except URLs whose path
+/// contains "broken", which fail to decode.
+PhotoImageFactory memoryPhotoImages() => PhotoImageFactory(
+  (url) => MemoryImage(
+    url.path.contains('broken') ? Uint8List.fromList([1, 2, 3]) : onePixelPng,
+  ),
+);
